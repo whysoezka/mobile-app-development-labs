@@ -1,30 +1,74 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:my_project/main.dart';
 
+Future<void> submit(WidgetTester tester, String value) async {
+  await tester.enterText(find.byType(TextField), value);
+  final button = find.byType(FilledButton);
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
+void expectCount(WidgetTester tester, int value) {
+  final label = tester.widget<Text>(find.byKey(const Key('count')));
+  expect(label.data, '$value');
+}
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Старт із нуля і додавання чисел зі знаком', (tester) async {
+    await tester.pumpWidget(const CounterApp());
+    expectCount(tester, 0);
+    await submit(tester, '7');
+    expectCount(tester, 7);
+    await submit(tester, '-2');
+    expectCount(tester, 5);
+    await submit(tester, '+4');
+    expectCount(tester, 9);
+    await submit(tester, '-10');
+    expectCount(tester, -1);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('Невалідні рядки не змінюють суму', (tester) async {
+    await tester.pumpWidget(const CounterApp());
+    await submit(tester, '5');
+    for (final text in [
+      '3.5',
+      '3,5',
+      'abc',
+      '#!',
+      '',
+      '0x10',
+      ' 3',
+      'avada kedavra',
+      'Avada Kedavra ',
+      'Avada  Kedavra',
+      '9999999999999999999999999',
+    ]) {
+      await submit(tester, text);
+      expectCount(tester, 5);
+      expect(find.textContaining('точну команду'), findsOneWidget);
+    }
+    await submit(tester, 'Avada Kedavra');
+    expectCount(tester, 0);
+    expect(find.textContaining('точну команду'), findsNothing);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Кнопка Done виконує дію один раз', (tester) async {
+    await tester.pumpWidget(const CounterApp());
+    await tester.enterText(find.byType(TextField), '8');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expectCount(tester, 8);
+    await submit(tester, 'Avada Kedavra');
+    expectCount(tester, 0);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('Переповнення int на мобільному пристрої', (tester) async {
+    await tester.pumpWidget(const CounterApp());
+    await submit(tester, '9223372036854775807');
+    await submit(tester, '1');
+    expectCount(tester, 9223372036854775807);
+    expect(find.textContaining('за межами'), findsOneWidget);
   });
 }
