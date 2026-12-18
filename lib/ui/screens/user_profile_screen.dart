@@ -1,10 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_project/domain/models.dart';
 import 'package:my_project/ui/widgets/app_button.dart';
+import 'package:my_project/ui/widgets/logout.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 
 class UserProfileScreen extends StatelessWidget {
-  const UserProfileScreen({required this.user, required this.count, super.key});
+  const UserProfileScreen({
+    required this.user,
+    required this.count,
+    required this.logout,
+    super.key,
+  });
+  final Future<void> Function() logout;
   final Profile user;
   final int count;
 
@@ -42,9 +49,7 @@ class UserProfileScreen extends StatelessWidget {
             AppButton(
               label: 'Вийти',
               icon: Icons.logout,
-              onPressed: () {
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              },
+              onPressed: () => confirmLogout(context, logout),
             ),
           ],
         ),

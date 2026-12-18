@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:my_project/domain/models.dart';
+import 'package:my_project/domain/reading.dart';
 import 'package:my_project/domain/repositories.dart';
+import 'package:my_project/domain/session.dart';
 
 class DemoAuth implements AuthRepository {
   Profile? user;
+  @override
+  Future<Profile?> find(int id) async => user?.id == id ? user : null;
 
   @override
   Future<void> register(String name, String email, String password) async {
@@ -40,4 +46,32 @@ class DemoRooms implements RoomRepository {
   Future<void> delete(int owner, int id) async {
     _rows.remove(id);
   }
+}
+
+class MemorySession implements SessionStore {
+  int? id;
+  @override
+  Future<void> save(int value) async => id = value;
+  @override
+  Future<int?> read() async => id;
+  @override
+  Future<void> clear() async => id = null;
+}
+
+class DemoNetwork implements Network {
+  bool online = true;
+  final changes = StreamController<bool>.broadcast();
+  @override
+  Future<bool> check() async => online;
+  @override
+  Stream<bool> watch() async* {
+    yield online;
+    yield* changes.stream;
+  }
+}
+
+class DemoSensor implements Sensor {
+  final events = StreamController<SensorState>.broadcast();
+  @override
+  Stream<SensorState> watch() => events.stream;
 }

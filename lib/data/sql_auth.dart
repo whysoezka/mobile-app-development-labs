@@ -12,6 +12,21 @@ class SqlAuth implements AuthRepository {
   final LocalStore store;
 
   @override
+  Future<Profile?> find(int id) async {
+    final db = await store.db;
+    final rows = await db.query(
+      'users',
+      columns: ['name', 'email'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.single;
+    return Profile(id, row['name']! as String, row['email']! as String);
+  }
+
+  @override
   Future<void> register(String name, String email, String password) async {
     Validation.checkAccount(email, password, name: name);
     final db = await store.db;

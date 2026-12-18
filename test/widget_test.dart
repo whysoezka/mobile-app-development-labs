@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/domain/repositories.dart';
+import 'package:my_project/domain/session.dart';
 import 'package:my_project/ui/app.dart';
 
 import 'fakes.dart';
@@ -24,8 +24,13 @@ Future<void> flow(WidgetTester t, Size size) async {
   }
 
   await t.pumpWidget(
-    RoomSenseApp(repos: Repositories(DemoAuth(), DemoRooms())),
+    RoomSenseApp(
+      session: Session(DemoAuth(), MemorySession(), DemoNetwork()),
+      rooms: DemoRooms(),
+      sensor: DemoSensor(),
+    ),
   );
+  await t.pumpAndSettle();
   await press(find.text('Створити обліковий запис'));
   await field(0, 'Test2');
   await field(1, 'room3');
@@ -68,6 +73,9 @@ Future<void> flow(WidgetTester t, Size size) async {
   expect(find.text('Вітальня'), findsNothing);
   await press(find.byIcon(Icons.account_circle_outlined));
   await press(find.text('Вийти'));
+  await press(find.text('Скасувати'));
+  await press(find.text('Вийти'));
+  await press(find.text('Так, вийти'));
   expect(find.text('Увійти'), findsOneWidget);
 }
 
