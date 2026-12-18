@@ -67,6 +67,8 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.text('Моя оселя'), findsOneWidget);
+    await t.tap(find.text('Датчик MQTT'));
+    await t.pumpAndSettle();
     expect(find.textContaining('Немає інтернету'), findsOneWidget);
     expect(sensor.events.hasListener, isFalse);
     link.changes.add(true);
