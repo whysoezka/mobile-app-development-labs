@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/sample_data.dart';
-import 'package:my_project/widgets/app_button.dart';
-import 'package:my_project/widgets/page_body.dart';
+import 'package:my_project/domain/models.dart';
+import 'package:my_project/ui/widgets/app_button.dart';
+import 'package:my_project/ui/widgets/page_body.dart';
 
 class UserProfileScreen extends StatelessWidget {
-  const UserProfileScreen({super.key});
+  const UserProfileScreen({required this.user, required this.count, super.key});
+  final Profile user;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -22,18 +24,18 @@ class UserProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              profileName,
+              user.name,
               style: theme.textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
-            const Text(profileEmail, textAlign: TextAlign.center),
+            Text(user.email, textAlign: TextAlign.center),
             const SizedBox(height: 28),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.home_outlined),
-                title: const Text(homeName),
-                subtitle: Text('Датчиків: ${rooms.length}'),
+                title: const Text('Моя оселя'),
+                subtitle: Text('Датчиків: $count'),
               ),
             ),
             const SizedBox(height: 20),
