@@ -1,74 +1,72 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_project/main.dart';
+import 'package:my_project/screens/dashboard.dart';
+import 'package:my_project/screens/login_screen.dart';
+import 'package:my_project/screens/registration_screen.dart';
+import 'package:my_project/screens/user_profile_screen.dart';
+import 'package:my_project/widgets/room_card.dart';
 
-Future<void> submit(WidgetTester tester, String value) async {
-  await tester.enterText(find.byType(TextField), value);
-  final button = find.byType(FilledButton);
-  await tester.ensureVisible(button);
-  await tester.tap(button);
+Future<void> press(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
   await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
 }
 
-void expectCount(WidgetTester tester, int value) {
-  final label = tester.widget<Text>(find.byKey(const Key('count')));
-  expect(label.data, '$value');
+Future<void> checkFlow(WidgetTester tester, Size size) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  await tester.pumpWidget(const RoomSenseApp());
+  expect(find.byType(LoginScreen), findsOneWidget);
+  expect(find.byType(TextField), findsNWidgets(2));
+
+  await press(tester, find.text('Створити обліковий запис'));
+  expect(find.byType(RegistrationScreen), findsOneWidget);
+  expect(find.byType(TextField), findsNWidgets(3));
+  await press(tester, find.text('Зареєструватися'));
+  expect(find.byType(LoginScreen), findsOneWidget);
+
+  await press(tester, find.text('Увійти'));
+  expect(find.byType(Dashboard), findsOneWidget);
+  final cards = find.byType(RoomCard);
+  expect(cards, findsNWidgets(4));
+  expect(find.text('22,4 °C'), findsOneWidget);
+  expect(find.text('Вологість 48 %'), findsOneWidget);
+  final first = tester.getTopLeft(cards.at(0));
+  final second = tester.getTopLeft(cards.at(1));
+  if (size.width < 680) {
+    expect(second.dx, first.dx);
+    expect(second.dy, greaterThan(first.dy));
+  } else {
+    expect(second.dy, first.dy);
+    expect(second.dx, greaterThan(first.dx));
+  }
+
+  await press(tester, find.byIcon(Icons.account_circle_outlined));
+  expect(find.byType(UserProfileScreen), findsOneWidget);
+  expect(find.text('andrii@example.com'), findsOneWidget);
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+  expect(find.byType(Dashboard), findsOneWidget);
+  await press(tester, find.byIcon(Icons.account_circle_outlined));
+  await press(tester, find.text('Вийти'));
+  expect(find.byType(LoginScreen), findsOneWidget);
 }
 
 void main() {
-  testWidgets('Старт із нуля і додавання чисел зі знаком', (tester) async {
-    await tester.pumpWidget(const CounterApp());
-    expectCount(tester, 0);
-    await submit(tester, '7');
-    expectCount(tester, 7);
-    await submit(tester, '-2');
-    expectCount(tester, 5);
-    await submit(tester, '+4');
-    expectCount(tester, 9);
-    await submit(tester, '-10');
-    expectCount(tester, -1);
-  });
-
-  testWidgets('Невалідні рядки не змінюють суму', (tester) async {
-    await tester.pumpWidget(const CounterApp());
-    await submit(tester, '5');
-    for (final text in [
-      '3.5',
-      '3,5',
-      'abc',
-      '#!',
-      '',
-      '0x10',
-      ' 3',
-      'avada kedavra',
-      'Avada Kedavra ',
-      'Avada  Kedavra',
-      '9999999999999999999999999',
-    ]) {
-      await submit(tester, text);
-      expectCount(tester, 5);
-      expect(find.textContaining('точну команду'), findsOneWidget);
-    }
-    await submit(tester, 'Avada Kedavra');
-    expectCount(tester, 0);
-    expect(find.textContaining('точну команду'), findsNothing);
-  });
-
-  testWidgets('Кнопка Done виконує дію один раз', (tester) async {
-    await tester.pumpWidget(const CounterApp());
-    await tester.enterText(find.byType(TextField), '8');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expectCount(tester, 8);
-    await submit(tester, 'Avada Kedavra');
-    expectCount(tester, 0);
-  });
-
-  testWidgets('Переповнення int на мобільному пристрої', (tester) async {
-    await tester.pumpWidget(const CounterApp());
-    await submit(tester, '9223372036854775807');
-    await submit(tester, '1');
-    expectCount(tester, 9223372036854775807);
-    expect(find.textContaining('за межами'), findsOneWidget);
-  });
+  for (final size in const [
+    Size(375, 667),
+    Size(412, 915),
+    Size(800, 1280),
+    Size(1024, 768),
+  ]) {
+    testWidgets('Навігація і картки: $size', (tester) async {
+      await checkFlow(tester, size);
+    });
+  }
 }
