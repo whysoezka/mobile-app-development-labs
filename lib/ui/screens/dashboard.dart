@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_project/domain/models.dart';
+import 'package:my_project/domain/reading.dart';
 import 'package:my_project/domain/repositories.dart';
 import 'package:my_project/ui/screens/room_editor.dart';
 import 'package:my_project/ui/screens/user_profile_screen.dart';
@@ -8,9 +9,20 @@ import 'package:my_project/ui/widgets/confirm.dart';
 import 'package:my_project/ui/widgets/notice.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 import 'package:my_project/ui/widgets/room_grid.dart';
+import 'package:my_project/ui/widgets/sensor_panel.dart';
 
 class Dashboard extends StatefulWidget {
-  const Dashboard({required this.user, required this.rooms, super.key});
+  const Dashboard({
+    required this.user,
+    required this.logout,
+    required this.online,
+    required this.sensor,
+    required this.rooms,
+    super.key,
+  });
+  final bool? online;
+  final Sensor sensor;
+  final Future<void> Function() logout;
   final Profile user;
   final RoomRepository rooms;
   @override
@@ -67,8 +79,11 @@ class _DashboardState extends State<Dashboard> {
   void _profile() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            UserProfileScreen(user: widget.user, count: _items.length),
+        builder: (_) => UserProfileScreen(
+          logout: widget.logout,
+          user: widget.user,
+          count: _items.length,
+        ),
       ),
     );
   }
@@ -98,6 +113,8 @@ class _DashboardState extends State<Dashboard> {
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 16),
+                SensorPanel(sensor: widget.sensor, online: widget.online),
+                const SizedBox(height: 14),
                 if (_error != null) ...[
                   Notice(_error!),
                   TextButton(onPressed: _load, child: const Text('Повторити')),

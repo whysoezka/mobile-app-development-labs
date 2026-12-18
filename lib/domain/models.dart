@@ -13,6 +13,10 @@ class Room {
   final int? id;
 }
 
+class OfflineError extends UserError {
+  const OfflineError() : super('Для входу потрібен інтернет.');
+}
+
 class UserError implements Exception {
   const UserError(this.message);
   final String message;

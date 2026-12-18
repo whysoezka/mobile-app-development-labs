@@ -1,6 +1,7 @@
 import 'package:my_project/domain/models.dart';
 
 abstract interface class AuthRepository {
+  Future<Profile?> find(int id);
   Future<void> register(String name, String email, String password);
   Future<Profile> login(String email, String password);
 }

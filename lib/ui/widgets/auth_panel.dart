@@ -51,12 +51,29 @@ class _AuthPanelState extends State<AuthPanel> {
     try {
       await widget.submit(_name.text, _mail.text, _pass.text);
       if (mounted) _pass.clear();
+    } on OfflineError catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      FocusScope.of(context).unfocus();
+      await showDialog<void>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Вхід недоступний'),
+          content: Text(e.message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(),
+              child: const Text('Зрозуміло'),
+            ),
+          ],
+        ),
+      );
     } on UserError catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) setState(() => _error = 'Помилка локального сховища.');
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted && _busy) setState(() => _busy = false);
     }
   }
 
