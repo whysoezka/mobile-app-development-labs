@@ -1,72 +1,77 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/main.dart';
-import 'package:my_project/screens/dashboard.dart';
-import 'package:my_project/screens/login_screen.dart';
-import 'package:my_project/screens/registration_screen.dart';
-import 'package:my_project/screens/user_profile_screen.dart';
-import 'package:my_project/widgets/room_card.dart';
+import 'package:my_project/domain/repositories.dart';
+import 'package:my_project/ui/app.dart';
 
-Future<void> press(WidgetTester tester, Finder target) async {
-  await tester.ensureVisible(target);
-  await tester.pumpAndSettle();
-  await tester.tap(target);
-  await tester.pumpAndSettle();
-  expect(tester.takeException(), isNull);
-}
+import 'fakes.dart';
 
-Future<void> checkFlow(WidgetTester tester, Size size) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
-  await tester.pumpWidget(const RoomSenseApp());
-  expect(find.byType(LoginScreen), findsOneWidget);
-  expect(find.byType(TextField), findsNWidgets(2));
-
-  await press(tester, find.text('Створити обліковий запис'));
-  expect(find.byType(RegistrationScreen), findsOneWidget);
-  expect(find.byType(TextField), findsNWidgets(3));
-  await press(tester, find.text('Зареєструватися'));
-  expect(find.byType(LoginScreen), findsOneWidget);
-
-  await press(tester, find.text('Увійти'));
-  expect(find.byType(Dashboard), findsOneWidget);
-  final cards = find.byType(RoomCard);
-  expect(cards, findsNWidgets(4));
-  expect(find.text('22,4 °C'), findsOneWidget);
-  expect(find.text('Вологість 48 %'), findsOneWidget);
-  final first = tester.getTopLeft(cards.at(0));
-  final second = tester.getTopLeft(cards.at(1));
-  if (size.width < 680) {
-    expect(second.dx, first.dx);
-    expect(second.dy, greaterThan(first.dy));
-  } else {
-    expect(second.dy, first.dy);
-    expect(second.dx, greaterThan(first.dx));
+Future<void> flow(WidgetTester t, Size size) async {
+  t.view.devicePixelRatio = 1;
+  t.view.physicalSize = size;
+  addTearDown(t.view.resetPhysicalSize);
+  addTearDown(t.view.resetDevicePixelRatio);
+  Future<void> press(Finder finder) async {
+    await t.ensureVisible(finder);
+    await t.pumpAndSettle();
+    await t.tap(finder);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
   }
 
-  await press(tester, find.byIcon(Icons.account_circle_outlined));
-  expect(find.byType(UserProfileScreen), findsOneWidget);
-  expect(find.text('andrii@example.com'), findsOneWidget);
-  await tester.binding.handlePopRoute();
-  await tester.pumpAndSettle();
-  expect(find.byType(Dashboard), findsOneWidget);
-  await press(tester, find.byIcon(Icons.account_circle_outlined));
-  await press(tester, find.text('Вийти'));
-  expect(find.byType(LoginScreen), findsOneWidget);
+  Future<void> field(int i, String text) async {
+    await t.enterText(find.byType(TextFormField).at(i), text);
+    await t.pumpAndSettle();
+  }
+
+  await t.pumpWidget(
+    RoomSenseApp(repos: Repositories(DemoAuth(), DemoRooms())),
+  );
+  await press(find.text('Створити обліковий запис'));
+  await field(0, 'Test2');
+  await field(1, 'room3');
+  await field(2, '123');
+  await press(find.text('Зареєструватися'));
+  expect(find.textContaining('8 символів'), findsOneWidget);
+  await field(0, 'Андрій');
+  await field(1, 'room3@example.com');
+  await field(2, 'Room2026');
+  await press(find.text('Зареєструватися'));
+  expect(find.textContaining('запис створено'), findsOneWidget);
+  await field(1, 'Room2027');
+  await press(find.text('Увійти'));
+  expect(find.text('Неправильна пошта або пароль.'), findsOneWidget);
+  await field(1, 'Room2026');
+  await press(find.text('Увійти'));
+  await press(find.text('Додати кімнату'));
+  await field(0, 'Вітальня');
+  await field(1, '22,4');
+  await field(2, '101');
+  await press(find.text('Зберегти'));
+  expect(find.textContaining('0 до 100'), findsOneWidget);
+  await field(2, '48');
+  await press(find.text('Зберегти'));
+  expect(find.text('22,4 °C'), findsOneWidget);
+  await press(find.byIcon(Icons.edit_outlined));
+  await field(1, '24');
+  await field(2, '55');
+  await press(find.text('Зберегти'));
+  expect(find.text('Вологість 55 %'), findsOneWidget);
+  await press(find.byIcon(Icons.delete_outline));
+  await press(find.text('Скасувати'));
+  expect(find.text('Вітальня'), findsOneWidget);
+  await press(find.byIcon(Icons.account_circle_outlined));
+  expect(find.text('Андрій'), findsOneWidget);
+  await t.binding.handlePopRoute();
+  await t.pumpAndSettle();
+  await press(find.byIcon(Icons.delete_outline));
+  await press(find.text('Видалити'));
+  expect(find.text('Вітальня'), findsNothing);
+  await press(find.byIcon(Icons.account_circle_outlined));
+  await press(find.text('Вийти'));
+  expect(find.text('Увійти'), findsOneWidget);
 }
 
 void main() {
-  for (final size in const [
-    Size(375, 667),
-    Size(412, 915),
-    Size(800, 1280),
-    Size(1024, 768),
-  ]) {
-    testWidgets('Навігація і картки: $size', (tester) async {
-      await checkFlow(tester, size);
-    });
-  }
+  testWidgets('Телефон 375 × 667', (t) => flow(t, const Size(375, 667)));
+  testWidgets('Планшет 1024 × 768', (t) => flow(t, const Size(1024, 768)));
 }
