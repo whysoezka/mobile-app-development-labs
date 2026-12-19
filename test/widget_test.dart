@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_project/bootstrap.dart';
 import 'package:my_project/domain/session.dart';
-import 'package:my_project/ui/app.dart';
 
 import 'fakes.dart';
 
@@ -24,7 +24,7 @@ Future<void> flow(WidgetTester t, Size size) async {
   }
 
   await t.pumpWidget(
-    RoomSenseApp(
+    compose(
       session: Session(DemoAuth(), MemorySession(), DemoNetwork()),
       rooms: DemoRooms(),
       sensor: DemoSensor(),

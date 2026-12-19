@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_project/bootstrap.dart';
 import 'package:my_project/domain/models.dart';
 import 'package:my_project/domain/session.dart';
-import 'package:my_project/ui/app.dart';
 
 import 'fakes.dart';
 
@@ -15,7 +15,7 @@ void main() {
     const email = 'room3@example.com';
     final auth = DemoAuth()..user = const Profile(1, 'Andrii', email);
     await t.pumpWidget(
-      RoomSenseApp(
+      compose(
         session: Session(auth, store, link),
         rooms: DemoRooms(),
         sensor: DemoSensor(),

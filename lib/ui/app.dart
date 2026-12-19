@@ -1,91 +1,29 @@
-import 'dart:async';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_project/domain/models.dart';
-import 'package:my_project/domain/reading.dart';
-import 'package:my_project/domain/repositories.dart';
-import 'package:my_project/domain/session.dart';
+import 'package:my_project/logic/connection_cubit.dart';
 import 'package:my_project/ui/screens/dashboard.dart';
 import 'package:my_project/ui/screens/login_screen.dart';
 import 'package:my_project/ui/widgets/offline_frame.dart';
 
-class RoomSenseApp extends StatefulWidget {
+class RoomSenseApp extends StatelessWidget {
   const RoomSenseApp({
-    required this.rooms,
-    required this.session,
-    required this.sensor,
+    this.loading = false,
+    this.user,
+    this.sensorBuilder,
     super.key,
   });
-  final RoomRepository rooms;
-  final Session session;
-  final Sensor sensor;
-  @override
-  State<RoomSenseApp> createState() => _AppState();
-}
-
-class _AppState extends State<RoomSenseApp> {
-  final _nav = GlobalKey<NavigatorState>();
-  late final StreamSubscription<bool> _network;
-  bool? _online;
-  bool _loading = true;
-  Profile? _user;
-
-  @override
-  void initState() {
-    super.initState();
-    _network = widget.session.network.watch().listen((online) {
-      if (mounted) setState(() => _online = online);
-    });
-    _restore();
-  }
-
-  Future<void> _restore() async {
-    Profile? user;
-    try {
-      user = await widget.session.restore();
-    } catch (_) {
-      user = null;
-    }
-    if (!mounted) return;
-    setState(() {
-      _user = user;
-      _loading = false;
-    });
-  }
-
-  Future<void> _login(String name, String email, String pass) async {
-    final user = await widget.session.login(email, pass);
-    if (mounted) setState(() => _user = user);
-  }
-
-  Future<void> _logout() async {
-    await widget.session.logout();
-    if (!mounted) return;
-    _nav.currentState?.popUntil((route) => route.isFirst);
-    setState(() => _user = null);
-  }
+  final bool loading;
+  final Profile? user;
+  final WidgetBuilder? sensorBuilder;
 
   Widget _home() {
-    if (_loading) {
+    if (loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final user = _user;
-    if (user == null) {
-      return LoginScreen(auth: widget.session.auth, login: _login);
-    }
-    return Dashboard(
-      user: user,
-      rooms: widget.rooms,
-      logout: _logout,
-      sensor: widget.sensor,
-      online: _online,
-    );
-  }
-
-  @override
-  void dispose() {
-    unawaited(_network.cancel());
-    super.dispose();
+    final profile = user;
+    if (profile == null) return const LoginScreen();
+    return Dashboard(user: profile, sensorBuilder: sensorBuilder!);
   }
 
   @override
@@ -111,9 +49,10 @@ class _AppState extends State<RoomSenseApp> {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         ),
       ),
-      navigatorKey: _nav,
-      builder: (context, child) =>
-          OfflineFrame(offline: _online == false, child: child!),
+      builder: (context, child) => BlocBuilder<ConnectionCubit, bool?>(
+        builder: (context, online) =>
+            OfflineFrame(offline: online == false, child: child!),
+      ),
       home: _home(),
     );
   }

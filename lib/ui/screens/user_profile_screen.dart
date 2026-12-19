@@ -1,5 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_project/domain/models.dart';
+import 'package:my_project/logic/rooms_cubit.dart';
+
 import 'package:my_project/ui/widgets/app_button.dart';
 import 'package:my_project/ui/widgets/logout.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
@@ -7,16 +10,18 @@ import 'package:my_project/ui/widgets/page_body.dart';
 class UserProfileScreen extends StatelessWidget {
   const UserProfileScreen({
     required this.user,
-    required this.count,
+
     required this.logout,
     super.key,
   });
   final Future<void> Function() logout;
   final Profile user;
-  final int count;
 
   @override
   Widget build(BuildContext context) {
+    final count = context.select(
+      (RoomsCubit rooms) => rooms.state.items.length,
+    );
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Профіль')),

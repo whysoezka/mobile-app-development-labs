@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_project/bootstrap.dart';
 import 'package:my_project/domain/models.dart';
 import 'package:my_project/domain/room_snapshot.dart';
-import 'package:my_project/ui/screens/dashboard.dart';
+import 'package:my_project/domain/session.dart';
 
 import 'fakes.dart';
 
@@ -22,16 +23,18 @@ void main() {
     addTearDown(t.view.resetDevicePixelRatio);
     final rooms = PendingRooms();
     await t.pumpWidget(
-      MaterialApp(
-        home: Dashboard(
-          user: const Profile(1, 'Andrii', 'room3@example.com'),
-          logout: () async {},
-          online: false,
-          sensor: DemoSensor(),
-          rooms: rooms,
+      compose(
+        session: Session(
+          DemoAuth()..user = const Profile(1, 'Andrii', 'room3@example.com'),
+          MemorySession()..id = 1,
+          DemoNetwork(),
         ),
+        sensor: DemoSensor(),
+        rooms: rooms,
       ),
     );
+    await t.pump();
+    await t.pump();
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     rooms.request.completeError(const UserError('HTTP 500'));
     await t.pumpAndSettle();
