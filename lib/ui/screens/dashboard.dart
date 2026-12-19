@@ -5,6 +5,7 @@ import 'package:my_project/logic/auth_cubit.dart';
 import 'package:my_project/logic/rooms_cubit.dart';
 import 'package:my_project/ui/screens/room_editor.dart';
 import 'package:my_project/ui/screens/user_profile_screen.dart';
+import 'package:my_project/ui/widgets/brand_title.dart';
 import 'package:my_project/ui/widgets/confirm.dart';
 import 'package:my_project/ui/widgets/notice.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
@@ -51,7 +52,7 @@ class Dashboard extends StatelessWidget {
 
       return Scaffold(
         appBar: AppBar(
-          title: const Text('RoomSense'),
+          title: const BrandTitle(),
           actions: [
             IconButton(
               tooltip: 'Оновити',

@@ -28,6 +28,10 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  my_flashlight_plugin:
+    git:
+      url: https://github.com/whysoezka/my_flashlight_plugin.git
+      ref: main
   flutter_bloc: ^9.1.1
   http: ^1.6.0
   connectivity_plus: ^7.3.2

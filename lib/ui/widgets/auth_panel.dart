@@ -6,6 +6,7 @@ import 'package:my_project/logic/auth_cubit.dart';
 import 'package:my_project/logic/form_cubit.dart';
 import 'package:my_project/ui/widgets/app_button.dart';
 import 'package:my_project/ui/widgets/app_field.dart';
+import 'package:my_project/ui/widgets/brand_title.dart';
 import 'package:my_project/ui/widgets/notice.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 
@@ -60,7 +61,7 @@ class AuthPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('RoomSense', style: text.titleLarge),
+                    BrandTitle(style: text.titleLarge),
                     const SizedBox(height: 18),
                     Text(
                       signUp ? 'Реєстрація' : 'Вхід',
