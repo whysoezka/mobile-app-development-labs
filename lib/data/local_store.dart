@@ -12,9 +12,20 @@ class LocalStore {
     }
   }
 
+  Future<void> _cache(Database db) => db.execute('''
+    CREATE TABLE room_cache (
+      owner INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL,
+      saved INTEGER NOT NULL
+    )
+  ''');
+
   Future<Database> _open() => openDatabase(
     'roomsense.db',
-    version: 1,
+    version: 2,
+    onUpgrade: (db, old, _) async {
+      if (old < 2) await _cache(db);
+    },
     onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     onCreate: (db, version) async {
       await db.execute('''
@@ -35,6 +46,7 @@ class LocalStore {
           UNIQUE(owner, name)
         )
       ''');
+      await _cache(db);
     },
   );
 }

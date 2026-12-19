@@ -1,0 +1,5 @@
+[
+  {"name":"Вітальня","temperature":22.5,"humidity":46},
+  {"name":"Спальня","temperature":20.8,"humidity":52},
+  {"name":"Кухня","temperature":23.1,"humidity":58}
+]
