@@ -9,7 +9,7 @@ class RoomsApi {
   const RoomsApi(this.client);
   final http.Client client;
   static const _repo = 'whysoezka/mobile-app-development-labs';
-  static const _branch = 'feature/lab-5-network';
+  static const _branch = 'main';
   static const _file = 'data/rooms.json';
 
   Future<List<Room>> fetch() async {
@@ -41,9 +41,11 @@ class RoomsApi {
         .get(uri, headers: headers)
         .timeout(const Duration(seconds: 6));
     if (![403, 404, 429].contains(result.statusCode)) return result;
-    // The feature branch can be removed after merge. Raw also handles quota.
-    final ref = result.statusCode == 404 ? 'main' : _branch;
-    final raw = Uri.https('raw.githubusercontent.com', '/$_repo/$ref/$_file');
+    // Fall back to the public raw file if GitHub limits API requests.
+    final raw = Uri.https(
+      'raw.githubusercontent.com',
+      '/$_repo/$_branch/$_file',
+    );
     return client.get(raw).timeout(const Duration(seconds: 5));
   }
 }

@@ -1,27 +1,24 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:http/http.dart' as http;
 import 'package:my_project/domain/session.dart';
 
 class Internet implements Network {
+  Internet(this._client);
+  final http.Client _client;
   final _link = Connectivity();
 
   Future<bool> _probe(String host) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    const timeout = Duration(seconds: 3);
     try {
-      final request = await client
-          .getUrl(Uri.https(host, '/generate_204'))
-          .timeout(const Duration(seconds: 3));
-      request.followRedirects = false;
-      final response = await request.close().timeout(
-        const Duration(seconds: 3),
-      );
+      final request = http.Request('GET', Uri.https(host, '/generate_204'))
+        ..followRedirects = false;
+      final response = await _client.send(request).timeout(timeout);
+      await response.stream.drain<void>().timeout(timeout);
       return response.statusCode == 204;
     } catch (_) {
       return false;
-    } finally {
-      client.close(force: true);
     }
   }
 

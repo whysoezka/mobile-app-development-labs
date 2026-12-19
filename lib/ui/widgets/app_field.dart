@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 class AppField extends StatelessWidget {
   const AppField({
     required this.label,
-    required this.controller,
+    required this.onChanged,
+    required this.value,
     required this.validator,
     this.icon,
     this.secret = false,
@@ -11,7 +12,8 @@ class AppField extends StatelessWidget {
     super.key,
   });
   final String label;
-  final TextEditingController controller;
+  final String value;
+  final ValueChanged<String> onChanged;
   final FormFieldValidator<String> validator;
   final IconData? icon;
   final bool secret;
@@ -21,7 +23,8 @@ class AppField extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: TextFormField(
-      controller: controller,
+      initialValue: value,
+      onChanged: onChanged,
       validator: validator,
       obscureText: secret,
       autocorrect: false,

@@ -3,7 +3,7 @@ import 'dart:collection';
 import 'package:my_project/domain/models.dart';
 
 class Snapshot {
-  const Snapshot(this.rooms, this.time);
+  Snapshot(List<Room> values, this.time) : rooms = List.unmodifiable(values);
   final List<Room> rooms;
   final DateTime time;
 }
@@ -15,8 +15,13 @@ abstract interface class RoomCache {
 
 // Keep the original RoomRepository.list contract for other consumers.
 class RoomBatch extends UnmodifiableListView<Room> {
-  RoomBatch(this.personal, this.snapshot, {this.warning, this.cached = false})
-    : super([...snapshot.rooms, ...personal]);
+  RoomBatch(
+    List<Room> personal,
+    this.snapshot, {
+    this.warning,
+    this.cached = false,
+  }) : personal = List.unmodifiable(personal),
+       super([...snapshot.rooms, ...personal]);
 
   final List<Room> personal;
   final Snapshot snapshot;

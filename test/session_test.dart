@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_project/bootstrap.dart';
 import 'package:my_project/domain/models.dart';
 import 'package:my_project/domain/reading.dart';
 import 'package:my_project/domain/session.dart';
-import 'package:my_project/ui/app.dart';
 
 import 'fakes.dart';
 
@@ -63,7 +63,7 @@ void main() {
     store.id = 1;
     link.online = false;
     await t.pumpWidget(
-      RoomSenseApp(session: session, rooms: DemoRooms(), sensor: sensor),
+      compose(session: session, rooms: DemoRooms(), sensor: sensor),
     );
     await t.pumpAndSettle();
     expect(find.text('Моя оселя'), findsOneWidget);
